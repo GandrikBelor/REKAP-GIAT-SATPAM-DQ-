@@ -1,0 +1,11 @@
+REKAP GIAT SATPAM DQ V2
+1. Buat project Supabase.
+2. Buka SQL Editor dan jalankan seluruh supabase_setup.sql.
+3. Authentication > Providers: aktifkan Email. Matikan public sign-ups bila akun hanya dibuat admin.
+4. Authentication > Users > Add user: buat akun admin pertama.
+5. Jalankan UPDATE di bagian akhir SQL dengan email admin.
+6. Buat akun petugas melalui Authentication > Users > Add user. Profil otomatis dibuat sebagai petugas.
+7. Ambil Project URL dan Publishable key (atau anon key legacy) dari Project Settings > API.
+8. Ganti index.html di GitHub dengan file paket ini. Tambahkan SQL, manifest, sw, dan icon ke root repo.
+9. Buka website, isi Project URL dan Publishable key, lalu login.
+KEAMANAN: Jangan pernah taruh service_role/secret key di browser. Petugas hanya dapat melihat/mengubah/menghapus laporannya sendiri; admin dapat mengelola semua laporan. Akun dibuat dari dashboard Supabase, bukan formulir publik.
