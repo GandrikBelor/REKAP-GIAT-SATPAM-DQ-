@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b2b">
+<meta name="description" content="Aplikasi pencatatan dan rekapitulasi kegiatan Satpam DQ.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>REKAP GIAT SATPAM DQ</title>
+<style>
+:root{--green:#123b2b;--green2:#1c6045;--gold:#c7a75b;--bg:#f3f5f3;--ink:#18231d;--muted:#647168;--line:#dce4de;--white:#fff;--red:#a33b32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(130deg,#0d2b20,#1d6044);color:#fff;padding:22px max(18px,calc((100% - 1080px)/2));border-bottom:4px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:46px;height:46px;border:2px solid var(--gold);border-radius:12px;display:grid;place-items:center;font-weight:900;color:#f2d68e;font-size:20px}.brand h1{font-size:clamp(18px,3vw,25px);margin:0;letter-spacing:.5px}.brand p{margin:3px 0 0;color:#d6e5dc;font-size:12px}
+main{max-width:1080px;margin:20px auto;padding:0 16px 40px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:15px}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer;font-size:13px}button.secondary{background:#e4ebe6;color:var(--green)}button.gold{background:var(--gold);color:#1b251e}button.danger{background:#f5e6e4;color:var(--red)}button:focus,input:focus,select:focus,textarea:focus{outline:2px solid #c7a75b;outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:15px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:26px;color:var(--green)}
+.layout{display:grid;grid-template-columns: minmax(290px,.9fr) minmax(0,1.5fr);gap:15px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #173d2810}.panel h2{font-size:17px;margin:0 0 14px;color:var(--green)}label{display:block;font-size:12px;font-weight:700;margin:10px 0 5px;color:#425047}input,select,textarea{width:100%;padding:10px;border:1px solid #cfd9d1;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14px}textarea{min-height:78px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.filters input,.filters select{font-size:13px;padding:9px}.report{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0}.reporttop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.report h3{font-size:14px;margin:0 0 3px}.meta{font-size:11px;color:var(--muted)}.tag{display:inline-block;background:#e7f0e9;color:#1d6044;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:750;margin:5px 4px 0 0}.tag.alert{background:#faece8;color:#9a382f}.detail{white-space:pre-wrap;font-size:13px;margin:9px 0 0}.reportbuttons{display:flex;gap:6px;margin-top:9px}.reportbuttons button{font-size:11px;padding:6px 9px}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.hint{font-size:11px;color:var(--muted);margin-top:12px}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.toolbar{align-items:stretch}.toolbar>div{display:flex;gap:7px;flex-wrap:wrap}.two{grid-template-columns:1fr 1fr}}
+@media print{header{padding:12px;background:white;color:#111;border-bottom:2px solid #333}.brand p{color:#333}main{margin:0;padding:8px;max-width:none}.toolbar,.formpanel,.filters,.reportbuttons,.footer,.no-print{display:none!important}.layout{display:block}.panel{border:0;box-shadow:none;padding:0}.grid{display:none}.report{break-inside:avoid}.report h3{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">DQ</div><div><h1>REKAP GIAT SATPAM DQ</h1><p>Sistem pencatatan kegiatan dan laporan keamanan pos</p></div></div></header>
+<main>
+<div class="toolbar"><div><strong id="todayLabel"></strong><div class="meta">Buku kegiatan pos keamanan</div></div><div><button class="secondary" id="installBtn" hidden>Pasang aplikasi</button><button class="secondary" id="exportBtn">Ekspor CSV</button><button class="gold" id="printBtn">Cetak rekap</button></div></div>
+<section class="grid">
+<div class="stat"><span>Total laporan tersimpan</span><strong id="total">0</strong></div>
+<div class="stat"><span>Kegiatan rutin</span><strong id="routine">0</strong></div>
+<div class="stat"><span>Kejadian khusus</span><strong id="incident">0</strong></div>
+<div class="stat"><span>Laporan hari ini</span><strong id="todayCount">0</strong></div>
+</section>
+<div class="layout">
+<section class="panel formpanel">
+<h2 id="formTitle">＋ Input kegiatan / kejadian</h2>
+<form id="reportForm">
+<input type="hidden" id="editId">
+<div class="two">
+<div><label for="date">Tanggal *</label><input type="date" id="date" required></div>
+<div><label for="time">Waktu *</label><input type="time" id="time" required></div>
+</div>
+<div class="two">
+<div><label for="shift">Shift</label><select id="shift"><option>Pagi</option><option>Siang</option><option>Malam</option><option>Non-shift</option></select></div>
+<div><label for="kind">Jenis laporan *</label><select id="kind" required><option value="Kegiatan rutin">Kegiatan rutin</option><option value="Kejadian khusus">Kejadian khusus</option><option value="Patroli">Patroli</option><option value="Serah terima">Serah terima</option><option value="Lainnya">Lainnya</option></select></div>
+</div>
+<label for="officer">Nama petugas *</label><input id="officer" placeholder="Nama petugas yang bertugas" required>
+<label for="location">Lokasi kegiatan</label><input id="location" placeholder="Contoh: gerbang utama / area parkir">
+<label for="event">Uraian kegiatan atau kejadian *</label><textarea id="event" placeholder="Tuliskan kegiatan atau kronologi secara jelas..." required></textarea>
+<label for="notes">Catatan / tindak lanjut</label><textarea id="notes" placeholder="Tindakan yang dilakukan, hasil, atau hal yang perlu diteruskan..."></textarea>
+<div class="actions"><button type="submit" id="saveBtn">Simpan laporan</button><button type="button" class="secondary" id="resetBtn">Kosongkan</button></div>
+<p class="hint">Data disimpan pada penyimpanan browser perangkat ini. Untuk menjaga data, lakukan ekspor CSV secara berkala.</p>
+</form>
+</section>
+<section class="panel">
+<h2>▤ Rekap laporan kegiatan</h2>
+<div class="filters">
+<input type="search" id="search" placeholder="Cari petugas, kejadian, lokasi...">
+<select id="filterKind"><option value="">Semua jenis laporan</option><option>Kegiatan rutin</option><option>Kejadian khusus</option><option>Patroli</option><option>Serah terima</option><option>Lainnya</option></select>
+<input type="date" id="fromDate" aria-label="Dari tanggal">
+<input type="date" id="toDate" aria-label="Sampai tanggal">
+</div>
+<div class="meta" id="resultInfo"></div><div id="reports"></div>
+</section>
+</div>
+<div class="footer">REKAP GIAT SATPAM DQ · Catatan operasional pos keamanan</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='rekap_giat_satpam_dq_v1';
+let reports=JSON.parse(localStorage.getItem(KEY)||'[]');
+const now=new Date(), localDate=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('todayLabel').textContent=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('date').value=localDate;$('time').value=now.toTimeString().slice(0,5);
+function save(){localStorage.setItem(KEY,JSON.stringify(reports));render()}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function reset(){ $('reportForm').reset();$('editId').value='';$('date').value=localDate;$('time').value=new Date().toTimeString().slice(0,5);$('formTitle').textContent='＋ Input kegiatan / kejadian';$('saveBtn').textContent='Simpan laporan'}
+$('reportForm').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value||String(Date.now());const item={id,date:$('date').value,time:$('time').value,shift:$('shift').value,kind:$('kind').value,officer:$('officer').value.trim(),location:$('location').value.trim(),event:$('event').value.trim(),notes:$('notes').value.trim(),updatedAt:new Date().toISOString()};if(!item.officer||!item.event)return;const i=reports.findIndex(x=>x.id===id);if(i>=0)reports[i]=item;else reports.unshift(item);save();reset()});
+$('resetBtn').onclick=reset;
+function render(){
+ const today=reports.filter(r=>r.date===localDate).length;
+ $('total').textContent=reports.length;$('routine').textContent=reports.filter(r=>r.kind==='Kegiatan rutin').length;$('incident').textContent=reports.filter(r=>r.kind==='Kejadian khusus').length;$('todayCount').textContent=today;
+ const q=$('search').value.toLowerCase(),kind=$('filterKind').value,from=$('fromDate').value,to=$('toDate').value;
+ const list=reports.filter(r=>(!q||[r.officer,r.event,r.location,r.notes].join(' ').toLowerCase().includes(q))&&(!kind||r.kind===kind)&&(!from||r.date>=from)&&(!to||r.date<=to)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ $('resultInfo').textContent=`Menampilkan ${list.length} dari ${reports.length} laporan`;
+ $('reports').innerHTML=list.length?list.map(r=>`<article class="report"><div class="reporttop"><div><h3>${safe(r.date)} · ${safe(r.time)} WIB — ${safe(r.kind)}</h3><div class="meta">${safe(r.officer)} · Shift ${safe(r.shift)}${r.location?' · '+safe(r.location):''}</div></div><span class="tag ${r.kind==='Kejadian khusus'?'alert':''}">${safe(r.shift)}</span></div><div class="detail"><b>Uraian:</b> ${safe(r.event)}${r.notes?'\n\n<b>Catatan/tindak lanjut:</b> '+safe(r.notes):''}</div><div class="reportbuttons"><button class="secondary" onclick="editReport('${r.id}')">Ubah</button><button class="danger" onclick="deleteReport('${r.id}')">Hapus</button></div></article>`).join(''):'<div class="empty">Belum ada laporan yang cocok. Tambahkan laporan melalui formulir.</div>';
+}
+window.editReport=id=>{const r=reports.find(x=>x.id===id);if(!r)return;$('editId').value=r.id;['date','time','shift','kind','officer','location','event','notes'].forEach(k=>$(k).value=r[k]||'');$('formTitle').textContent='✎ Ubah laporan';$('saveBtn').textContent='Simpan perubahan';window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteReport=id=>{if(confirm('Hapus laporan ini?')){reports=reports.filter(r=>r.id!==id);save();if($('editId').value===id)reset()}};
+['search','filterKind','fromDate','toDate'].forEach(id=>$(id).addEventListener('input',render));
+$('exportBtn').onclick=()=>{if(!reports.length){alert('Belum ada data untuk diekspor.');return}const cols=['Tanggal','Waktu','Shift','Jenis','Petugas','Lokasi','Uraian','Catatan'];const rows=reports.map(r=>[r.date,r.time,r.shift,r.kind,r.officer,r.location,r.event,r.notes]);const csv=[cols,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rekap-giat-satpam-dq.csv';a.click();URL.revokeObjectURL(a.href)};
+$('printBtn').onclick=()=>window.print();
+let deferredPrompt;$('installBtn').hidden=true;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').hidden=false});$('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').hidden=true}};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
